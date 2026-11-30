@@ -1081,7 +1081,7 @@ async def firmware_download_procedure(port: GenericL23Port, cdb_instance: int, f
     if use_epl_write:
         max_block_size = 8 * (1 + _fw_mgmt_features_reply.read_write_length_ext)
     else:
-        max_block_size = 8 * (1 + min(_fw_mgmt_features_reply.read_write_length_ext, 15))
+        max_block_size = min(116, 8 * (1 + _fw_mgmt_features_reply.read_write_length_ext))
     
     # Start the data block write loop
     return await _write_data_block_loop(port, cdb_instance, firmware_file, fw_header_size, erased_byte, use_epl_write, use_abort_for_failure, max_block_size)
@@ -1120,7 +1120,7 @@ async def _write_data_block_loop(port: GenericL23Port, cdb_instance: int, firmwa
         }
     else:
         write_func_map = {
-            "max_block_size": min(116, max_block_size),
+            "max_block_size": max_block_size,
             "write_cmd_func": cmd_0103h_write_firmware_block_lpl_cmd,
             "write_reply_func": cmd_0103h_write_firmware_block_lpl_reply,
             "description": "CMD 0103h: (Write Firmware Block LPL)"
