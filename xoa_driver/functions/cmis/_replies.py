@@ -178,19 +178,19 @@ class CMD0041hFirmwareManagementFeaturesReply(CMDBaseReply):
         * 1: CMD Run Image may reset but module will do its best to maintain traffic and management states. Data path functions are not reset.
 
         """
-        self.max_duration_start: int = reply["max_duration_start"]
+        self.max_duration_start: int = reply["max_duration_start"] * self.max_duration_coding
         """integer, U16 Maximum time in M ms for a CDB Start command to complete execution
         """
-        self.max_duration_abort: int = reply["max_duration_abort"]
+        self.max_duration_abort: int = reply["max_duration_abort"] * self.max_duration_coding
         """integer, U16 Maximum time in M ms for a CDB Abort command to complete execution
         """
-        self.max_duration_write: int = reply["max_duration_write"]
+        self.max_duration_write: int = reply["max_duration_write"] * self.max_duration_coding
         """integer, U16 Maximum time in M ms for a CDB Write command to complete execution
         """
-        self.max_duration_complete: int = reply["max_duration_complete"]
+        self.max_duration_complete: int = reply["max_duration_complete"] * self.max_duration_coding
         """integer, U16 Maximum time in M ms for a CDB Complete command to complete execution
         """
-        self.max_duration_copy: int = reply["max_duration_copy"]
+        self.max_duration_copy: int = reply["max_duration_copy"] * self.max_duration_coding
         """integer, U16 Maximum time in M ms for a CDB Copy command to complete execution
         """
 
