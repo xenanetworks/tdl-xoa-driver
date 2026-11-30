@@ -10,9 +10,40 @@ from ._replies import *
 import time
 # from contextlib import suppress
 from xoa_driver import exceptions
+from ..resp_models.cmis_resp_models import CDBAdvertisement
 
 if TYPE_CHECKING:
     from xoa_driver.ports import GenericL23Port
+
+
+async def cdb_advertisement(port: GenericL23Port) -> CDBAdvertisement:
+    """Return the CDB messaging support advertisement information.
+
+    :param port: the port object to send the command to
+    :type port: GenericL23Port
+    :return: the CDB messaging support advertisement information
+    :rtype: CDBAdvertisement
+    
+    """
+    resp = await port.transceiver.cmis.cdb_advertisement().get()
+    
+    return CDBAdvertisement.from_hex(resp.value)
+    
+
+async def cdb_instances_supported_reply(port: GenericL23Port) -> int:
+    """Return the number of CDB instances supported by the module.
+    
+    * 0 = CDB functionality not supported
+    * 1 = One CDB instance supported
+    * 2 = Two CDB instances supported
+
+    :param port: the port object to send the command to
+    :type port: GenericL23Port
+    :return: the number of CDB instances supported by the module
+    :rtype: int
+    """
+    resp = await port.transceiver.cmis.cdb_instances_supported.get()
+    return resp.reply["cdb_instances_supported"]
 
 
 # CMD 0000h: Query Status
@@ -24,7 +55,7 @@ async def cmd_0000h_query_status_cmd(port: GenericL23Port, cdb_instance: int, re
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -44,7 +75,7 @@ async def cmd_0000h_query_status_reply(port: GenericL23Port, cdb_instance: int) 
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -68,7 +99,7 @@ async def cmd_0001h_enter_password_cmd(port: GenericL23Port, cdb_instance: int, 
 
         :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -88,7 +119,7 @@ async def cmd_0001h_enter_password_reply(port: GenericL23Port, cdb_instance: int
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -112,12 +143,12 @@ async def cmd_0002h_change_password_cmd(port: GenericL23Port, cdb_instance: int,
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
     :param new_password: new password to be entered
-    :type new_password: int
+    :type new_password: bytearray
     """
     cmd_data = {
         "new_password": new_password
@@ -131,7 +162,7 @@ async def cmd_0002h_change_password_reply(port: GenericL23Port, cdb_instance: in
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -155,7 +186,7 @@ async def cmd_0004h_abort_processing_cmd(port: GenericL23Port, cdb_instance: int
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -169,7 +200,7 @@ async def cmd_0004h_abort_processing_reply(port: GenericL23Port, cdb_instance: i
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -193,7 +224,7 @@ async def cmd_0040h_module_features_cmd(port: GenericL23Port, cdb_instance: int)
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -207,7 +238,7 @@ async def cmd_0040h_module_features_reply(port: GenericL23Port, cdb_instance: in
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -231,7 +262,7 @@ async def cmd_0041h_fw_mgmt_features_cmd(port: GenericL23Port, cdb_instance: int
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -245,7 +276,7 @@ async def cmd_0041h_fw_mgmt_features_reply(port: GenericL23Port, cdb_instance: i
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -269,7 +300,7 @@ async def cmd_0044h_sec_feat_capabilities_cmd(port: GenericL23Port, cdb_instance
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -283,7 +314,7 @@ async def cmd_0044h_sec_feat_and_capabilities_reply(port: GenericL23Port, cdb_in
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -306,7 +337,7 @@ async def cmd_0045h_externally_defined_features_cmd(port: GenericL23Port, cdb_in
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -320,7 +351,7 @@ async def cmd_0045h_externally_defined_features_reply(port: GenericL23Port, cdb_
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -343,7 +374,7 @@ async def cmd_0050h_get_application_attributes_cmd(port: GenericL23Port, cdb_ins
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -362,7 +393,7 @@ async def cmd_0050h_get_application_attributes_reply(port: GenericL23Port, cdb_i
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -386,7 +417,7 @@ async def cmd_0051h_get_interface_code_description_cmd(port: GenericL23Port, cdb
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -408,7 +439,7 @@ async def cmd_0051h_get_interface_code_description_reply(port: GenericL23Port, c
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -432,7 +463,7 @@ async def cmd_0100h_get_firmware_info_cmd(port: GenericL23Port, cdb_instance: in
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -446,7 +477,7 @@ async def cmd_0100h_get_firmware_info_reply(port: GenericL23Port, cdb_instance: 
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -470,7 +501,7 @@ async def cmd_0101h_start_firmware_download_cmd(port: GenericL23Port, cdb_instan
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -492,7 +523,7 @@ async def cmd_0101h_start_firmware_download_reply(port: GenericL23Port, cdb_inst
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -516,7 +547,7 @@ async def cmd_0102h_abort_firmware_download_cmd(port: GenericL23Port, cdb_instan
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -530,7 +561,7 @@ async def cmd_0102h_abort_firmware_download_reply(port: GenericL23Port, cdb_inst
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -554,7 +585,7 @@ async def cmd_0103h_write_firmware_block_lpl_cmd(port: GenericL23Port, cdb_insta
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -576,7 +607,7 @@ async def cmd_0103h_write_firmware_block_lpl_reply(port: GenericL23Port, cdb_ins
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -600,7 +631,7 @@ async def cmd_0104h_write_firmware_block_epl_cmd(port: GenericL23Port, cdb_insta
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -623,7 +654,7 @@ async def cmd_0104h_write_firmware_block_epl_reply(port: GenericL23Port, cdb_ins
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -647,7 +678,7 @@ async def cmd_0105h_read_firmware_block_lpl_cmd(port: GenericL23Port, cdb_instan
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -669,7 +700,7 @@ async def cmd_0105h_read_firmware_block_lpl_reply(port: GenericL23Port, cdb_inst
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -697,7 +728,7 @@ async def cmd_0106h_read_firmware_block_epl_cmd(port: GenericL23Port, cdb_instan
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -719,7 +750,7 @@ async def cmd_0106h_read_firmware_block_epl_reply(port: GenericL23Port, cdb_inst
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -747,7 +778,7 @@ async def cmd_0107h_complete_firmware_download_cmd(port: GenericL23Port, cdb_ins
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -761,7 +792,7 @@ async def cmd_0107h_complete_firmware_download_reply(port: GenericL23Port, cdb_i
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -785,7 +816,7 @@ async def cmd_0108h_copy_firmware_image_cmd(port: GenericL23Port, cdb_instance: 
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -808,7 +839,7 @@ async def cmd_0108h_copy_firmware_image_reply(port: GenericL23Port, cdb_instance
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -832,7 +863,7 @@ async def cmd_0109h_run_firmware_image_cmd(port: GenericL23Port, cdb_instance: i
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -860,7 +891,7 @@ async def cmd_0109h_run_firmware_image_reply(port: GenericL23Port, cdb_instance:
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -884,7 +915,7 @@ async def cmd_010ah_commit_firmware_image_cmd(port: GenericL23Port, cdb_instance
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -898,7 +929,7 @@ async def cmd_010ah_commit_firmware_image_reply(port: GenericL23Port, cdb_instan
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -922,7 +953,7 @@ async def cmd_custom_cmd_reply(port: GenericL23Port, cdb_instance: int) -> Custo
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -943,7 +974,7 @@ async def cmd_custom_cmd_request(port: GenericL23Port, cdb_instance: int, cmd_id
     :type port: GenericL23Port
     :param cdb_instance: CDB instance number.
 
-        * 0 = CBD Instance 1
+        * 0 = CDB Instance 1
         * 1 = CDB Instance 2
 
     :type cdb_instance: int
@@ -978,11 +1009,7 @@ async def cmd_custom_cmd_request(port: GenericL23Port, cdb_instance: int, cmd_id
         }
     }
     await port.transceiver.cmis.cdb(cdb_instance).custom_cmd.set(cmd=cmd)
-
-async def cdb_instances_supported_reply(port: GenericL23Port) -> int:
-    resp = await port.transceiver.cmis.cdb_instances_supported.get()
-    return resp.reply["cdb_instances_supported"]
-
+    
 
 async def firmware_download_procedure(port: GenericL23Port, cdb_instance: int, firmware_file: str, use_epl_write: bool, use_abort_for_failure: bool) -> bool:
     """Specified in **OIF-CMIS-05.3**
@@ -1014,22 +1041,29 @@ async def firmware_download_procedure(port: GenericL23Port, cdb_instance: int, f
     :param use_abort_for_failure: should the procedure use CMD 0102h Abort Firmware Download to abort the firmware download on failure.
     :type use_abort_for_failure: bool
     """
+    # Validate if the specified CDB instance is supported
     cdb_instances_supported = await cdb_instances_supported_reply(port)
-    # Check if the specified CDB instance is supported
     if cdb_instance >= cdb_instances_supported:
-        print(f"CDB instance {cdb_instance} is not supported. Only {cdb_instances_supported} CDB instances are supported.")
+        print(f"CDB instance {cdb_instance} not supported. Only {cdb_instances_supported} CDB instances supported.")
         return False
 
     # Log the start of the firmware update
     print(f"Starting firmware update on {port}")
 
-    # Read capabilities (CMD 0041h)
-    # Read size of START_LPL, erase byte
-    fw_mgmt_features_reply = await cmd_0041h_fw_mgmt_features_reply(port, cdb_instance)
-    firmware_header_size = fw_mgmt_features_reply.start_cmd_payload_size
-
-    # Determine the write mechanism
-    write_mechanism = fw_mgmt_features_reply.write_mechanism
+    # Read Capabilities (CMD 0041h)
+    _fw_mgmt_features_reply = await cmd_0041h_fw_mgmt_features_reply(port, cdb_instance)
+    
+    ## Read size of START_LPL, erase byte
+    fw_header_size = _fw_mgmt_features_reply.start_cmd_payload_size
+    erased_byte = _fw_mgmt_features_reply.erased_byte
+    
+    ## Determine the termination mechanism for firmware download, whether to use CMD 0102h Abort Firmware Download or CMD 0107h Complete Firmware Download
+    if _fw_mgmt_features_reply.abort_cmd == 0 and use_abort_for_failure:
+        use_abort_for_failure = False
+        print("CMD 0102h Abort Firmware Download not supported by the module. Will use CMD 0107h Complete Firmware Download instead.")
+            
+    # Determine the write mechanism. Whether to use CMD 0103h Write Firmware Block LPL or CMD 0104h Write Firmware Block EPL
+    write_mechanism = _fw_mgmt_features_reply.write_mechanism
     if write_mechanism == WriteMechanism.NONE_SUPPORTED:
         print("Write Mechanism is not supported. Unable to proceed with firmware update.")
         return False
@@ -1042,26 +1076,22 @@ async def firmware_download_procedure(port: GenericL23Port, cdb_instance: int, f
     else:
         print(("Both CMD 0103h and CMD 0104h are supported. Will use the preferred write mechanism."))
 
-    # Read the erased byte value
-    erased_byte = fw_mgmt_features_reply.erased_byte
-    if fw_mgmt_features_reply.abort_cmd == 0 and use_abort_for_failure:
-        use_abort_for_failure = False
-        print("CMD 0102h Abort Firmware Download is not supported by the module. Will use CMD 0107h Complete Firmware Download instead.")
-
+    
     # Determine the block size based on the write mechanism
     if use_epl_write:
-        block_size = fw_mgmt_features_reply.epl_block_size
+        max_block_size = 8 * (1 + _fw_mgmt_features_reply.read_write_length_ext)
     else:
-        block_size = fw_mgmt_features_reply.lpl_block_size
+        max_block_size = 8 * (1 + min(_fw_mgmt_features_reply.read_write_length_ext, 15))
+    
     # Start the data block write loop
-    return await _write_data_block_loop(port, cdb_instance, firmware_file, firmware_header_size, erased_byte, use_epl_write, use_abort_for_failure, block_size)
+    return await _write_data_block_loop(port, cdb_instance, firmware_file, fw_header_size, erased_byte, use_epl_write, use_abort_for_failure, max_block_size)
 
 
 ##################
 # Helper functions
 ##################
 
-async def _write_data_block_loop(port: GenericL23Port, cdb_instance: int, firmware_filename: str, firmware_header_size: int, erased_byte: int, use_epl_write: bool, use_abort_for_failure: bool, block_size: int) -> bool:
+async def _write_data_block_loop(port: GenericL23Port, cdb_instance: int, firmware_filename: str, firmware_header_size: int, erased_byte: int, use_epl_write: bool, use_abort_for_failure: bool, max_block_size: int) -> bool:
     """Write data block loop
 
     :param port: the port object
@@ -1078,17 +1108,19 @@ async def _write_data_block_loop(port: GenericL23Port, cdb_instance: int, firmwa
     :type use_epl_write: bool
     :param use_abort_for_failure: should the procedure use CMD 0102h Abort Firmware Download to abort the firmware download on failure.
     :type use_abort_for_failure: bool
-    :param block_size: size of the data block to write
-    :type block_size: int
+    :param max_block_size: maximum size of the data block to write
+    :type max_block_size: int
     """
     if use_epl_write:
         write_func_map = {
+            "max_block_size": max_block_size,
             "write_cmd_func": cmd_0104h_write_firmware_block_epl_cmd,
             "write_reply_func": cmd_0104h_write_firmware_block_epl_reply,
             "description": "CMD 0104h: (Write Firmware Block EPL)"
         }
     else:
         write_func_map = {
+            "max_block_size": max_block_size,
             "write_cmd_func": cmd_0103h_write_firmware_block_lpl_cmd,
             "write_reply_func": cmd_0103h_write_firmware_block_lpl_reply,
             "description": "CMD 0103h: (Write Firmware Block LPL)"
@@ -1114,7 +1146,7 @@ async def _write_data_block_loop(port: GenericL23Port, cdb_instance: int, firmwa
         addr = 0
         while True:
             # Read a block of firmware data
-            data_block = f.read(block_size)
+            data_block = f.read(max_block_size)
             if not data_block:
                 print("EOF. No more data to read.")
                 break
@@ -1268,4 +1300,6 @@ __all__ = (
     "CMD010AhCommitFirmwareImageReply",
     "CustomCMDReply",
     "firmware_download_procedure",
+    "cdb_advertisement",
+    "cdb_instances_supported_reply",
 )

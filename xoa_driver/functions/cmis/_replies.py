@@ -50,7 +50,7 @@ class CMD0000hQueryStatusReply(CMDBaseReply):
             * ``0000 0000b``: Module Boot Up.
             * ``0000 0001b``: Host Password Accepted.
             * ``1xxx xxxxb``: Module Password accepted.
-            * Bits ‘x’ may contain custom information.
+            * Bits 'x' may contain custom information.
         """
 
 class CMD0001hEnterPasswordReply(CMDBaseReply):
@@ -152,15 +152,7 @@ class CMD0041hFirmwareManagementFeaturesReply(CMDBaseReply):
         * i:     8 x 16 = 128 bytes (16 <= i <= 256)
 
         """
-        
-        self.epl_block_size: int = 8 * (self.read_write_length_ext + 1)
-        """integer, Maximum block size for EPL write.
-        """
-        self.lpl_block_size: int = 8 * (min(self.read_write_length_ext, 15) + 1)
-        """integer, Maximum block size for LPL write.
-        """
-        
-        
+                
         self.write_mechanism: int = reply['write_mechanism']
         """integer, Firmware update supported mechanism
 
