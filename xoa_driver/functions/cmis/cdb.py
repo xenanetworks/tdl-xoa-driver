@@ -1120,7 +1120,7 @@ async def _write_data_block_loop(port: GenericL23Port, cdb_instance: int, firmwa
         }
     else:
         write_func_map = {
-            "max_block_size": max_block_size,
+            "max_block_size": min(116, max_block_size),
             "write_cmd_func": cmd_0103h_write_firmware_block_lpl_cmd,
             "write_reply_func": cmd_0103h_write_firmware_block_lpl_reply,
             "description": "CMD 0103h: (Write Firmware Block LPL)"
@@ -1146,7 +1146,7 @@ async def _write_data_block_loop(port: GenericL23Port, cdb_instance: int, firmwa
         addr = 0
         while True:
             # Read a block of firmware data
-            data_block = f.read(max_block_size)
+            data_block = f.read(write_func_map["max_block_size"])
             if not data_block:
                 print("EOF. No more data to read.")
                 break
