@@ -8,22 +8,23 @@ from xoa_driver.internals.commands import (
     PP_PRBSTYPE,
     PP_LINKTRAINSTATUS,
 )
-from .pcs import PcsLayer, FecCodewordErrorInject
+from .pcs import EdunPcsLayer
 from .impair import Impair
 from .prbs import Prbs
-from .pma import FreyaPMA
+from .pma import EdunPmaLayer
 from .medium import EdunMedium
 from .rs_fault import RsFault
 from ..tcvr.transceiver import Transceiver
 from .anlt import AnltBasic
-from .siv import FreyaSIV
+from .siv import EdunSiv
+from .pmd import EdunPmdLayer
 
 if TYPE_CHECKING:
     from xoa_driver.internals.core import interfaces as itf
     from ..family_edun import FamilyEdun
 
 
-class SerDesEdun:
+class EdunSerdes:
     """L23 high-speed port SerDes configuration and status."""
 
     def __init__(self, conn: "itf.IConnection", module_id: int, port_id: int, serdes_xindex: int) -> None:
@@ -33,10 +34,10 @@ class SerDesEdun:
         :type: Prbs
         """
         
-        self.pma = FreyaPMA(conn, module_id, port_id, serdes_xindex)
-        """Edun PMA
+        self.pma = EdunPmaLayer(conn, module_id, port_id, serdes_xindex)
+        """Edun PMA layer
 
-        :type: FreyaPMA
+        :type: EdunPmaLayer
         """
 
         self.medium = EdunMedium(conn, module_id, port_id, serdes_xindex)
@@ -51,33 +52,31 @@ class SerDesEdun:
         :type: PP_LINKTRAINSTATUS
         """
 
-        self.siv = FreyaSIV(conn, module_id, port_id, serdes_xindex)
-        """Signal Integrity
+        self.siv = EdunSiv(conn, module_id, port_id, serdes_xindex)
+        """Edun Signal Integrity
+
+        :type: EdunSiv
+        """
+        
+        self.pmd = EdunPmdLayer(conn, module_id, port_id, serdes_xindex)
+        """Edun PMD
+
+        :type: EdunPmdLayer
         """
 
-class EdunPcsLayer(PcsLayer):
-    """Edun PCS and FEC configuration and status
-    """
 
-    def __init__(self, conn: "itf.IConnection", port: "FamilyEdun") -> None:
-        module_id, port_id = port.identity
-        PcsLayer.__init__(self, conn, port)
-    
-        self.variant = PL1_PCS_VARIANT(conn, module_id, port_id)
-        """PCS variant configuration
-        """
-
-        self.fec_error_inject = FecCodewordErrorInject(conn, module_id, port_id)
-        """FEC codeword error injection
-        """
 
 class Layer1:
     def __init__(self, conn: "itf.IConnection", port: "FamilyEdun") -> None:
         module_id, port_id = port.identity
-        self.serdes: Tuple[SerDesEdun, ...] = tuple(
-                SerDesEdun(conn, module_id, port_id, serdes_xindex=idx)
+        self.serdes: Tuple[EdunSerdes, ...] = tuple(
+                EdunSerdes(conn, module_id, port_id, serdes_xindex=idx)
                 for idx in range(port.info.capabilities.serdes_count)
                 )
+        """SerDes Lane
+        
+        :type: Tuple[EdunSerdes, ...]
+        """
         
         self.impairment = Impair(conn, module_id, port_id)
         """Impairment functions

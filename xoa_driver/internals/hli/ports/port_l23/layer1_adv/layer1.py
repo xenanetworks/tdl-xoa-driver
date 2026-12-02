@@ -18,6 +18,7 @@ from xoa_driver.internals.commands import (
 from .pcs import PcsLayerAdv
 from .event_logging import L1EventLogging
 from .cgmii_capture import L1CGMIICapture
+from .pmd import PmdLayerAdv
 
 if TYPE_CHECKING:
     from xoa_driver.internals.core import interfaces as itf
@@ -52,6 +53,12 @@ class SerdesAdv:
         """Return the current, minimum and maximum port Rx datarate in bits per second (bps) of the specified SerDes.
 
         :type: PL1_RX_DATARATE
+        """
+        
+        self.pmd = PmdLayerAdv(conn, module_id, port_id, serdes_idx)
+        """PMD configuration and status
+
+        :type: PmdLayerAdv
         """
 
 

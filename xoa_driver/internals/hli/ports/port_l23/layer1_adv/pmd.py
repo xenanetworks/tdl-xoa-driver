@@ -16,8 +16,8 @@ from xoa_driver.internals.commands import (
 if TYPE_CHECKING:
     from xoa_driver.internals.core import interfaces as itf
 
-class PmaLayerAdv:
-    """Adv. Layer-1 - PMA Layer"""
+class PmdLayerAdv:
+    """Adv. Layer-1 - PMD Layer"""
 
     def __init__(self, conn: "itf.IConnection", module_id: int, port_id: int, serdes_xindex: int) -> None:
         self.tx_freq = PL1_TX_FREQ(conn, module_id, port_id)
