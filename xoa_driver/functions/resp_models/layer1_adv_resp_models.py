@@ -1,5 +1,3 @@
-
-from argparse import __all__
 from typing import (
     NamedTuple,
 )

@@ -25,6 +25,7 @@ from xoa_driver.internals.commands import (
     PX_CDB_WRITE_FW_BLOCK_EPL,
     PX_CDB_WRITE_FW_BLOCK_LPL,
     PX_CUST_CMD,
+    PX_RW_SEQ,
 )
 
 class Cmis():
@@ -37,18 +38,36 @@ class Cmis():
 
         self.cdb_instances_supported = PX_CDB_SUPPORT(conn, module_id, port_id)
         """Return the number of supported CDB instances.
-        """
 
-    def cdb(self, cdb_instance_id: int) -> "Cbd":
+        :return: Number of supported CDB instances
+        :rtype: int
+        """
+        
+    def cdb_advertisement(self) -> "PX_RW_SEQ":
+        """Access the CDB advertisement information.
+
+        :return: CDB advertisement information
+        :rtype: PX_RW_SEQ
+        """
+        return PX_RW_SEQ(
+            self.__conn,
+            self.__module_id,
+            self.__port_id,
+            0x01,
+            163,
+            4,
+        )
+
+    def cdb(self, cdb_instance_id: int) -> "Cdb":
         """Access CMIS CDB command interface.
 
         :param cdb_instance_id: 0 for CDB Instance 1, 1 for CDB Instance 2
         :type cdb_instance_id: int
         """
-        return Cbd(self.__conn, self.__module_id, self.__port_id, cdb_instance_id)
+        return Cdb(self.__conn, self.__module_id, self.__port_id, cdb_instance_id)
         
 
-class Cbd():
+class Cdb():
     """CMIS CDB command access class.
     """
     def __init__(self, conn: "itf.IConnection", module_id: int, port_id: int, cdb_instance_id: int) -> None:
