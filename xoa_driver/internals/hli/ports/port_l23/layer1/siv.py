@@ -10,7 +10,7 @@ from xoa_driver.internals.commands import (
 )
 from xoa_driver import enums
 
-class FreyaSIV:
+class FreyaSiv:
     """Freya Signal Integrity View"""
 
     def __init__(self, conn: "itf.IConnection", module_id: int, port_id: int, serdes_xindex: int) -> None:
@@ -66,4 +66,15 @@ class FreyaSIV:
             The first 6 sample values are so-called “sampled levels”: <p1> <p2> < p3> <m1> <m2> <m3>
 
         :type: PL1_GET_DATA
+        """
+
+
+class EdunSiv(FreyaSiv):
+    """Edun Signal Integrity"""
+
+    def __init__(self, conn: "itf.IConnection", module_id: int, port_id: int, serdes_xindex: int) -> None:
+        FreyaSiv.__init__(self, conn, module_id, port_id, serdes_xindex)
+        """Edun Signal Integrity
+
+        :type: EdunSiv
         """

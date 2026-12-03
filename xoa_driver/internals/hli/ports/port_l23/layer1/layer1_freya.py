@@ -10,19 +10,19 @@ from xoa_driver.internals.commands import (
 )
 from .prbs import Prbs
 from .impair import Impair
-from .pcs import PcsLayer, FecCodewordErrorInject
+from .pcs import FreyaPcsLayer
 from ..tcvr.transceiver import Transceiver
 from .rs_fault import RsFault
 from .medium import FreyaMedium
-from .siv import FreyaSIV
-from .pma import FreyaPMA
+from .siv import FreyaSiv
+from .pma import FreyaPmaLayer
 from .anlt import AnltAdvanced, LinkTrainingAdvanced, AnltBasic
 
 if TYPE_CHECKING:
     from xoa_driver.internals.core import interfaces as itf
     from ..family_freya import FamilyFreya
 
-class SerDesFreya:
+class FreyaSerdes:
     """L23 high-speed port SerDes configuration and status."""
 
     def __init__(self, conn: "itf.IConnection", module_id: int, port_id: int, serdes_xindex: int) -> None:
@@ -32,10 +32,10 @@ class SerDesFreya:
         :type: Prbs
         """
         
-        self.pma = FreyaPMA(conn, module_id, port_id, serdes_xindex)
+        self.pma = FreyaPmaLayer(conn, module_id, port_id, serdes_xindex)
         """PMA
 
-        :type: FreyaPMA
+        :type: FreyaPmaLayer
         """
 
         self.medium = FreyaMedium(conn, module_id, port_id, serdes_xindex)
@@ -52,10 +52,10 @@ class SerDesFreya:
         :type: LinkTrainingAdvanced
         """
 
-        self.siv = FreyaSIV(conn, module_id, port_id, serdes_xindex)
+        self.siv = FreyaSiv(conn, module_id, port_id, serdes_xindex)
         """Signal Integrity
 
-        :type: FreyaSIV
+        :type: FreyaSiv
         """
 
 
@@ -71,37 +71,19 @@ class SerDesFreya:
         :type: PP_LINKTRAINSTATUS
         """
         
-class FreyaPcsLayer(PcsLayer):
-    """Freya PCS and FEC configuration and status
-    """
 
-    def __init__(self, conn: "itf.IConnection", port: "FamilyFreya") -> None:
-        module_id, port_id = port.identity
-        PcsLayer.__init__(self, conn, port)
-    
-        self.variant = PL1_PCS_VARIANT(conn, module_id, port_id)
-        """PCS variant configuration
-
-        :type: PL1_PCS_VARIANT
-        """
-
-        self.fec_error_inject = FecCodewordErrorInject(conn, module_id, port_id)
-        """FEC codeword error injection
-
-        :type: FreyaFecCodewordErrorInject
-        """
     
 class Layer1:
     def __init__(self, conn: "itf.IConnection", port: "FamilyFreya") -> None:
         module_id, port_id = port.identity
 
-        self.serdes: Tuple[SerDesFreya, ...] = tuple(
-                SerDesFreya(conn, module_id, port_id, serdes_xindex=idx)
+        self.serdes: Tuple[FreyaSerdes, ...] = tuple(
+                FreyaSerdes(conn, module_id, port_id, serdes_xindex=idx)
                 for idx in range(port.info.capabilities.serdes_count)
                 )
         """SerDes Lane
         
-        :type: Tuple[SerDesFreya, ...]
+        :type: Tuple[FreyaSerdes, ...]
         """
         
         self.impairment = Impair(conn, module_id, port_id)

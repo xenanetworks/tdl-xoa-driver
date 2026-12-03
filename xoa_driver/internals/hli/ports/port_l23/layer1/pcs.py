@@ -25,6 +25,7 @@ from xoa_driver.internals.commands import (
     PL1_CWE_FEC_STATS,
     PL1_CWE_CONTROL,
     PL1_CWE_FEC_STATS_CLEAR,
+    PL1_PCS_VARIANT,
 )
 
 if TYPE_CHECKING:
@@ -218,4 +219,81 @@ class PcsLayer:
         """PCS Lane
         
         :type: Tuple[PcsLane, ...]
+        """
+
+class Loki2PcsLayer(PcsLayer):
+    """Loki2 PCS and FEC configuration and status
+    """
+
+    def __init__(self, conn: "itf.IConnection", port: "FamilyLoki2") -> None:
+        module_id, port_id = port.identity
+        PcsLayer.__init__(self, conn, port)
+    
+        self.variant = PL1_PCS_VARIANT(conn, module_id, port_id)
+        """PCS variant configuration
+        """
+
+        self.fec_error_inject = FecCodewordErrorInject(conn, module_id, port_id)
+        """FEC codeword error injection
+
+        :type: FecCodewordErrorInject
+        """
+
+
+class Thor2PcsLayer(PcsLayer):
+    """Thor2 PCS and FEC configuration and status
+    """
+
+    def __init__(self, conn: "itf.IConnection", port: "FamilyThor2") -> None:
+        module_id, port_id = port.identity
+        PcsLayer.__init__(self, conn, port)
+    
+        self.variant = PL1_PCS_VARIANT(conn, module_id, port_id)
+        """PCS variant configuration
+        """
+
+        self.fec_error_inject = FecCodewordErrorInject(conn, module_id, port_id)
+        """FEC codeword error injection
+        """
+        
+        
+class FreyaPcsLayer(PcsLayer):
+    """Freya PCS and FEC configuration and status
+    """
+
+    def __init__(self, conn: "itf.IConnection", port: "FamilyFreya") -> None:
+        module_id, port_id = port.identity
+        PcsLayer.__init__(self, conn, port)
+    
+        self.variant = PL1_PCS_VARIANT(conn, module_id, port_id)
+        """PCS variant configuration
+
+        :type: PL1_PCS_VARIANT
+        """
+
+        self.fec_error_inject = FecCodewordErrorInject(conn, module_id, port_id)
+        """FEC codeword error injection
+
+        :type: FreyaFecCodewordErrorInject
+        """
+
+
+class EdunPcsLayer(PcsLayer):
+    """Edun PCS and FEC configuration and status
+    """
+
+    def __init__(self, conn: "itf.IConnection", port: "FamilyEdun") -> None:
+        module_id, port_id = port.identity
+        PcsLayer.__init__(self, conn, port)
+    
+        self.variant = PL1_PCS_VARIANT(conn, module_id, port_id)
+        """PCS variant configuration
+
+        :type: PL1_PCS_VARIANT
+        """
+
+        self.fec_error_inject = FecCodewordErrorInject(conn, module_id, port_id)
+        """FEC codeword error injection
+
+        :type: FecCodewordErrorInject
         """

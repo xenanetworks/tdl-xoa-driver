@@ -10,7 +10,7 @@ from xoa_driver.internals.commands import (
     PL1_PCS_VARIANT,
 )
 from .prbs import Prbs
-from .pcs import PcsLayer, FecCodewordErrorInject
+from .pcs import Thor2PcsLayer
 from .impair import Impair
 from .medium import BasicMedium
 from .rs_fault import RsFault
@@ -44,21 +44,7 @@ class SerDesThor:
         :type: PP_LINKTRAINSTATUS
         """
 
-class Thor2PcsLayer(PcsLayer):
-    """Thor2 PCS and FEC configuration and status
-    """
 
-    def __init__(self, conn: "itf.IConnection", port: "FamilyThor2") -> None:
-        module_id, port_id = port.identity
-        PcsLayer.__init__(self, conn, port)
-    
-        self.variant = PL1_PCS_VARIANT(conn, module_id, port_id)
-        """PCS variant configuration
-        """
-
-        self.fec_error_inject = FecCodewordErrorInject(conn, module_id, port_id)
-        """FEC codeword error injection
-        """
         
 
 class Layer1:
