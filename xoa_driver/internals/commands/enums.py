@@ -3974,6 +3974,82 @@ class UecCbfcMode(IntEnum):
     """The direction is enabled."""
 
 
+class UecCbfcLinkNegStatus(IntFlag):
+    """UE Link Negotiation CBFC status of one direction, a bitmask.
+
+    The combined values are:
+
+    * ``0b0xx`` disabled: the Local Staged configuration has not been applied to the Local Active configuration.
+    * ``0b10x`` enabled, in progress: the Local Staged configuration has not been applied to the Local Active configuration.
+    * ``0b110`` completed, failed: the Local Staged configuration has been applied to the Local Active configuration. ``P_UE_LINKNEG_CBFC_ERROR`` gives the reason.
+    * ``0b111`` completed, successful: the Local Staged configuration has been applied to the Local Active configuration.
+    """
+
+    DISABLED = 0
+    """Link Negotiation is disabled."""
+
+    SUCCESS = 1 << 0
+    """Bit 0, Link Negotiation result: 0 failed, 1 success."""
+
+    COMPLETED = 1 << 1
+    """Bit 1, Link Negotiation operation status: 0 in progress, 1 completed."""
+
+    ENABLED = 1 << 2
+    """Bit 2, Link Negotiation enabled: 0 disabled, 1 enabled."""
+
+
+class UecCbfcLinkNegError(IntEnum):
+    """UE Link Negotiation CBFC error code of a CBFC sender."""
+
+    NO_ERROR = 0
+    """No error."""
+
+    ERROR_CELL_SIZE = 1
+    """CBFC sender is unable to support the receiver cell size."""
+
+    ERROR_VC = 2
+    """CBFC sender is unable to support a requested VC."""
+
+    ERROR_CREDIT_POOL = 3
+    """CBFC sender is unable to support the requested credit pool size."""
+
+    ERROR_CREDIT_LIMIT = 4
+    """CBFC sender is unable to support the requested credit limit."""
+
+    ERROR_PKT_ID = 5
+    """CBFC sender and CBFC receiver packet identification do not match."""
+
+    ERROR_OTHER = 6
+    """Other error condition."""
+
+    ERROR_RESERVED_07 = 7
+    """Reserved error code."""
+
+    ERROR_RESERVED_08 = 8
+    """Reserved error code."""
+
+    ERROR_RESERVED_09 = 9
+    """Reserved error code."""
+
+    ERROR_RESERVED_0A = 10
+    """Reserved error code."""
+
+    ERROR_RESERVED_0B = 11
+    """Reserved error code."""
+
+    ERROR_RESERVED_0C = 12
+    """Reserved error code."""
+
+    ERROR_RESERVED_0D = 13
+    """Reserved error code."""
+
+    ERROR_RESERVED_0E = 14
+    """Reserved error code."""
+
+    ERROR_RESERVED_0F = 15
+    """Reserved error code."""
+
+
 class PhyReachMode(IntEnum):
     """Extended/near range PHY configuration"""
 
