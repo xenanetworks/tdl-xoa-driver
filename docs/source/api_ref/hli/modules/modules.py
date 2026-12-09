@@ -233,6 +233,14 @@ async def my_awesome_func(stop_event: asyncio.Event):
         resp_obj = await module.supported_configs_ext.get()
         resp_obj.media_info_list
         
+        """Transceiver Power Consumption"""
+        # Get the power consumption for a transceiver cage.
+        # Only supported by Z1608 Edun modules.
+        resp_obj = await module.tcvr_cage.tcvr_power(cage_xindex=0).get()
+        resp_obj.voltage_mv
+        resp_obj.current_ma
+        resp_obj.power_mw
+        
 
 
     # [E100 Chimera Specific APIs]
