@@ -2158,6 +2158,36 @@ class M_SOLUTION_TRACK_ACTIVATE:
         """
 
         return Token(self._connection, build_set_request(self, module=self._module, st=st))
+    
+
+@register_command
+@dataclass
+class M_TCVR_POWER:
+    """Get transceiver power consumption."""
+
+    code: typing.ClassVar[int] = 415
+    pushed: typing.ClassVar[bool] = False
+
+    _connection: 'interfaces.IConnection'
+    _module: int
+    _cage_xindex: int
+
+    class GetDataAttr(ResponseBodyStruct):
+        voltage_mv: int = field(XmpInt())
+        """Transceiver voltage in millivolts."""
+        current_ma: int = field(XmpInt())
+        """Transceiver current in milliamps."""
+        power_mw: int = field(XmpInt())
+        """Transceiver power consumption in milliwatts."""
+
+    def get(self) -> Token[GetDataAttr]:
+        """Get the transceiver power consumption.
+
+        :return: the transceiver power consumption
+        :rtype: M_TCVR_POWER.GetDataAttr
+        """
+
+        return Token(self._connection, build_get_request(self, module=self._module, indices=[self._cage_xindex]))
 
 
 __all__ = [
@@ -2215,4 +2245,5 @@ __all__ = [
     "M_SOLUTION_TRACK_INSTALL",
     "M_SOLUTION_TRACK_ACTIVATE",
     "M_SOLUTION_TRACK_DEMO_EXP",
+    "M_TCVR_POWER",
 ]
