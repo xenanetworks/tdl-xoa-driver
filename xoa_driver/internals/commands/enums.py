@@ -33,6 +33,8 @@ class ChassisShutdownAction(IntEnum):
     """Restart after shutdown."""
     POWER_OFF = 2
     """Keep power-off after shutdown."""
+    POWER_CYCLE = 3
+    """Power cycle after shutdown (off then back on)."""
 
 
 class OnOff(IntEnum):
