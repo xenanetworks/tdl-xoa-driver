@@ -137,19 +137,44 @@ def dictionize_lt_status(
     }
 
 
-def dictionize_txtap_get(r: commands.PP_PHYTXEQ.GetDataAttr) -> dict[str, int]:
-    _pre = r.tap_values[0]
-    _main = r.tap_values[1]
-    _post = r.tap_values[2]
-    _pre2 = r.tap_values[3]
-    _pre3 = r.tap_values[4]
-    return {
-        "c(-3)": _pre3,
-        "c(-2)": _pre2,
-        "c(-1)": _pre,
-        "c(0)": _main,
-        "c(1)": _post,
-    }
+def dictionize_txtap_get(r: commands.PP_PHYTXEQ.GetDataAttr | commands.PL1_PHYTXEQ.GetDataAttr) -> dict[str, int]:
+    taps = r.tap_values
+    if len(taps) == 7:
+        # Legacy PP_PHYTXEQ layout (Freya / Thor / Loki-2P): [pre1, main, post1, pre2, pre3, post3, mode]
+        return {
+            "c(-3)": taps[4],
+            "c(-2)": taps[3],
+            "c(-1)": taps[0],
+            "c(0)": taps[1],
+            "c(1)": taps[2],
+        }
+    if len(taps) == 6:
+        # Sequential 6-tap layout (Edun / H-Freya): [pre3, pre2, pre1, main, post1, post2]
+        return {
+            "c(-3)": taps[0],
+            "c(-2)": taps[1],
+            "c(-1)": taps[2],
+            "c(0)": taps[3],
+            "c(1)": taps[4],
+            "c(2)": taps[5],
+        }
+    if len(taps) == 5:
+        # Sequential 5-tap layout (Freya PL1_PHYTXEQ): [pre3, pre2, pre1, main, post1]
+        return {
+            "c(-3)": taps[0],
+            "c(-2)": taps[1],
+            "c(-1)": taps[2],
+            "c(0)": taps[3],
+            "c(1)": taps[4],
+        }
+    if len(taps) == 3:
+        # Sequential 3-tap layout (Loki-4P): [pre1, main, post1]
+        return {
+            "c(-1)": taps[0],
+            "c(0)": taps[1],
+            "c(1)": taps[2],
+        }
+    raise ValueError(f"Unsupported TX tap count: {len(taps)}")
 
 
 def dictionize_anlt_status(
