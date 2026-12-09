@@ -139,7 +139,16 @@ class Order:
         cumulative_sum = 0
 
         while current_node is not None:
-            info_tuple = current_node.info(buffer, cumulative_sum)
+            if current_node.is_dynamic and buffer is not None and current_node._next is not None:
+                trailing_bsize = 0
+                tail = current_node._next
+                while tail is not None:
+                    trailing_bsize += tail.spec.calc_bsize(None, 0) or 0
+                    tail = tail._next
+                bsize = max(0, len(buffer) - cumulative_sum - trailing_bsize)
+                info_tuple = CellInfo(current_node.spec.format(bsize), cumulative_sum, bsize)
+            else:
+                info_tuple = current_node.info(buffer, cumulative_sum)
             yield (info_tuple.fmt, cumulative_sum)
             cumulative_sum += info_tuple.bsize or 0
             current_node = current_node._next
