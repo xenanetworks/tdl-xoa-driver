@@ -2377,13 +2377,13 @@ class PL1_RX_FREQ:
     _serdes_xindex: int
 
     class GetDataAttr(ResponseBodyStruct):
-        current: int = field(XmpInt(signed=False))
+        current: int = field(XmpLong(signed=False))
         """Current port Rx frequency in Hz."""
 
-        minimum: int = field(XmpInt(signed=False))
+        minimum: int = field(XmpLong(signed=False))
         """Minimum port Rx frequency in Hz."""
 
-        maximum: int = field(XmpInt(signed=False))
+        maximum: int = field(XmpLong(signed=False))
         """Maximum port Rx frequency in Hz."""
 
 
