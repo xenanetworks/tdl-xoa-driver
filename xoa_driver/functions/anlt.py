@@ -425,7 +425,7 @@ async def txtap_get(port: "Z800FreyaPort", serdes: int) -> dict[str, int]:
     :rtype: typing.Dict[str, int]
     """
     conn, mid, pid = get_ctx(port)
-    r = await commands.PP_PHYTXEQ(conn, mid, pid, serdes).get()
+    r = await commands.PL1_PHYTXEQ(conn, mid, pid, serdes).get()
     return dictionize_txtap_get(r)
 
 
@@ -437,6 +437,7 @@ async def txtap_set(
     pre: int,
     main: int,
     post: int,
+    post2: int | None = None,
 ) -> None:
     """
     Set the tap value of the local TX tap.
@@ -455,12 +456,21 @@ async def txtap_set(
     :type main: int
     :param post: post value
     :type post: int
+    :param post2: post2 value (optional; for 6-tap modules like Edun, preserves current post2 if omitted)
+    :type post2: int | None
     :return:
     :rtype: None
     """
     conn, mid, pid = get_ctx(port)
-    cmd_ = commands.PP_PHYTXEQ(conn, mid, pid, serdes)
-    await cmd_.set(tap_values=[pre, main, post, pre2, pre3])
+    cmd_ = commands.PL1_PHYTXEQ(conn, mid, pid, serdes)
+    if post2 is not None:
+        await cmd_.set(tap_values=[pre3, pre2, pre, main, post, post2])
+    else:
+        cur = (await cmd_.get()).tap_values
+        if len(cur) >= 6:
+            await cmd_.set(tap_values=[pre3, pre2, pre, main, post, cur[5]])
+        else:
+            await cmd_.set(tap_values=[pre3, pre2, pre, main, post])
 
 
 async def anlt_link_recovery(port: "Z800FreyaPort", restart_link_down: bool, restart_lt_failure: bool) -> None:
