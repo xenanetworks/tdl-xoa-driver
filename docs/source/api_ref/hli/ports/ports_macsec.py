@@ -79,6 +79,11 @@ async def my_awesome_func(stop_event: asyncio.Event):
         # Tx SC Next AN
         await txsc_obj.config.next_an.set(next_an=1)
         resp = await txsc_obj.config.next_an.get()
+        
+        # Tx VLAN Mode
+        await txsc_obj.config.vlan_mode.set(mode=enums.MACSecVLANMode.ENCRYPTED)
+        await txsc_obj.config.vlan_mode.set(mode=enums.MACSecVLANMode.CLEAR_TEXT_ONE_TAG)
+        await txsc_obj.config.vlan_mode.set(mode=enums.MACSecVLANMode.CLEAR_TEXT_TWO_TAGS)
 
 
         """MACsec - Rx SCs"""
@@ -98,7 +103,7 @@ async def my_awesome_func(stop_event: asyncio.Event):
         await rxsc_obj.config.cipher_suite.set(cipher_suite=enums.MACSecCipherSuite.GCM_AES_128)
 
         # Rx SC Lowest PN
-        await rxsc_obj.config.lowest_pn.set(lowest_pn=1)
+        await rxsc_obj.config.lowest_pn.set(lowest_pn=Hex("0102030405060708"))
 
         # Rx SC TPLD ID
         await rxsc_obj.config.tpld_id.set(tpld_id=0)
