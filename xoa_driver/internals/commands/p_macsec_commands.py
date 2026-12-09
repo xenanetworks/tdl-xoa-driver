@@ -381,15 +381,15 @@ class P_MACSEC_TXSC_STARTING_PN:
     _txsc_index: int
 
     class GetDataAttr(ResponseBodyStruct):
-        starting_pn: int = field(XmpLong())
-        """integer, the starting PN number. Default to 1, maximum 2^64. Allowed to be 0."""
+        starting_pn: Hex = field(XmpHex(size=4))
+        """hex string, the starting PN number. Default to 1, maximum 2^64. Allowed to be 0."""
 
         mode: MACSecPNMode = field(XmpByte())
         """byte, defining how to continue the TX PN after the start-traffic. Default to CONTINUOUS."""
 
     class SetDataAttr(RequestBodyStruct):
-        starting_pn: int = field(XmpLong())
-        """integer, the starting PN number. Default to 1, maximum 2^64. Allowed to be 0."""
+        starting_pn: Hex = field(XmpHex(size=4))
+        """hex string, the starting PN number. Default to 1, maximum 2^64. Allowed to be 0."""
 
         mode: MACSecPNMode = field(XmpByte())
         """byte, defining how to continue the TX PN after the start-traffic. Default to CONTINUOUS."""
@@ -402,11 +402,11 @@ class P_MACSEC_TXSC_STARTING_PN:
         """
         return Token(self._connection, build_get_request(self, module=self._module, port=self._port, indices=[self._txsc_index]))
 
-    def set(self, starting_pn: int, mode: MACSecPNMode) -> Token[None]:
+    def set(self, starting_pn: Hex, mode: MACSecPNMode) -> Token[None]:
         """Set the starting PN number. Default to 1, maximum 2^64. Allowed to be 0.
 
         :param starting_pn: the starting PN number. Default to 1, maximum 2^64.
-        :type starting_pn: int
+        :type starting_pn: Hex. 4 bytes. For example, "0000000F".
         :param mode: defining how to continue the TX PN after the start-traffic.
         :type mode: MACSecPNMode
         """
@@ -582,11 +582,11 @@ class P_MACSEC_TXSC_SAK_VALUE:
 
     class GetDataAttr(ResponseBodyStruct):
         sak_key_value: Hex = field(XmpHex())
-        """integer, the SAK key. Default to all-zero. Allowed to be empty."""
+        """hex string, the SAK key. Default to all-zero. Allowed to be empty."""
 
     class SetDataAttr(RequestBodyStruct):
         sak_key_value: Hex = field(XmpHex())
-        """integer, the SAK key. Default to all-zero. Allowed to be empty."""
+        """hex string, the SAK key. Default to all-zero. Allowed to be empty."""
 
     def get(self) -> Token[GetDataAttr]:
         """Get the SAK key.
@@ -600,7 +600,7 @@ class P_MACSEC_TXSC_SAK_VALUE:
         """Set the SAK key.
 
         :param sak_key_value: the SAK key.
-        :type sak_key_value: Hex
+        :type sak_key_value: Hex.
         """
         return Token(self._connection, build_set_request(self, module=self._module, port=self._port, indices=[self._txsc_index, self._sak_key_index], sak_key_value=sak_key_value))
 
@@ -640,7 +640,7 @@ class P_MACSEC_TXSC_XPN_SSCI:
         """Set the XPN Short SCI of the port's TX SC when XPN cipher suite is in use
 
         :param xpn_ssci: the XPN Short SCI of the port's TX SC when XPN cipher suite is in use
-        :type xpn_ssci: int
+        :type xpn_ssci: Hex. 4 bytes. For example, "12345678".
         """
         return Token(self._connection, build_set_request(self, module=self._module, port=self._port, indices=[self._txsc_index], xpn_ssci=xpn_ssci))
 
@@ -662,16 +662,16 @@ class P_MACSEC_TXSC_XPN_SALT:
 
     class GetDataAttr(ResponseBodyStruct):
         xpn_salt: Hex = field(XmpHex(size=12))
-        """hex 12 bytes, XPN salt of the port's TX SC when XPN cipher suite is in use."""
+        """hex string, 12 bytes, XPN salt of the port's TX SC when XPN cipher suite is in use."""
 
     class SetDataAttr(RequestBodyStruct):
         xpn_salt: Hex = field(XmpHex(size=12))
-        """hex 12 bytes, XPN salt of the port's TX SC when XPN cipher suite is in use."""
+        """hex string, 12 bytes, XPN salt of the port's TX SC when XPN cipher suite is in use."""
 
     def get(self) -> Token[GetDataAttr]:
         """Get XPN salt of the port's TX SC when XPN cipher suite is in use.
 
-        :return: the SCI of the port's TX SC.
+        :return: the XPN salt of the port's TX SC.
         :rtype: P_MACSEC_TXSC_XPN_SALT.GetDataAttr
         """
         return Token(self._connection, build_get_request(self, module=self._module, port=self._port, indices=[self._txsc_index]))
@@ -680,7 +680,7 @@ class P_MACSEC_TXSC_XPN_SALT:
         """Set XPN salt of the port's TX SC when XPN cipher suite is in use.
 
         :param xpn_salt: XPN salt of the port's TX SC when XPN cipher suite is in use.
-        :type xpn_salt: int
+        :type xpn_salt: Hex. 12 bytes. For example, "1234567890abcdef12345678".
         """
         return Token(self._connection, build_set_request(self, module=self._module, port=self._port, indices=[self._txsc_index], xpn_salt=xpn_salt))
 
@@ -833,11 +833,11 @@ class P_MACSEC_RXSC_SCI:
 
     class GetDataAttr(ResponseBodyStruct):
         sci: Hex = field(XmpHex(size=8))
-        """hex 8 bytes, the SCI of the port's RX SC."""
+        """hex string. 8 bytes, the SCI of the port's RX SC."""
 
     class SetDataAttr(RequestBodyStruct):
         sci: Hex = field(XmpHex(size=8))
-        """hex 8 bytes, the SCI of the port's RX SC."""
+        """hex string. 8 bytes, the SCI of the port's RX SC."""
 
     def get(self) -> Token[GetDataAttr]:
         """Get the SCI of the port's RX SC.
@@ -851,7 +851,7 @@ class P_MACSEC_RXSC_SCI:
         """Set the SCI of the port's RX SC.
 
         :param sci: The SCI of the port's RX SC.
-        :type sci: int
+        :type sci: Hex. 8 bytes. For example, "0102030405060708".
         """
         return Token(self._connection, build_set_request(self, module=self._module, port=self._port, indices=[self._rxsc_index], sci=sci))
 
@@ -970,11 +970,11 @@ class P_MACSEC_RXSC_LOWEST_PN:
 
     class GetDataAttr(ResponseBodyStruct):
         lowest_pn: Hex = field(XmpHex(size=8))
-        """hex, The lowest PN number of the port's RX SC expects to receive. Default to 1, maximum 2^64. Allowed to be 0."""
+        """hex string. 8 bytes, The lowest PN number of the port's RX SC expects to receive. Default to 1, maximum 2^64. Allowed to be 0."""
 
     class SetDataAttr(RequestBodyStruct):
         lowest_pn: Hex = field(XmpHex(size=8))
-        """hex, The lowest PN number of the port's RX SC expects to receive. Default to 1, maximum 2^64. Allowed to be 0."""
+        """hex string. 8 bytes, The lowest PN number of the port's RX SC expects to receive. Default to 1, maximum 2^64. Allowed to be 0."""
 
 
     def get(self) -> Token[GetDataAttr]:
@@ -985,11 +985,11 @@ class P_MACSEC_RXSC_LOWEST_PN:
         """
         return Token(self._connection, build_get_request(self, module=self._module, port=self._port, indices=[self._rxsc_index]))
 
-    def set(self, lowest_pn: int) -> Token[None]:
+    def set(self, lowest_pn: Hex) -> Token[None]:
         """Set the lowest PN number of the port's RX SC expects to receive
 
         :param lowest_pn: The lowest PN number of the port's RX SC expects to receive. Default to 1, maximum 2^64.
-        :type lowest_pn: int
+        :type lowest_pn: Hex. 8 bytes. For example, "0102030405060708".
         """
         return Token(self._connection, build_set_request(self, module=self._module, port=self._port, indices=[self._rxsc_index], lowest_pn=lowest_pn))
 
@@ -1092,11 +1092,11 @@ class P_MACSEC_RXSC_XPN_SSCI:
 
     class GetDataAttr(ResponseBodyStruct):
         xpn_ssci: Hex = field(XmpHex(size=4))
-        """hex 4 bytes, The XPN Short SCI of the port's RX SC when XPN cipher suite is in use"""
+        """hex string. 4 bytes, The XPN Short SCI of the port's RX SC when XPN cipher suite is in use"""
 
     class SetDataAttr(RequestBodyStruct):
         xpn_ssci: Hex = field(XmpHex(size=4))
-        """hex 4 bytes, The XPN Short SCI of the port's RX SC when XPN cipher suite is in use"""
+        """hex string. 4 bytes, The XPN Short SCI of the port's RX SC when XPN cipher suite is in use"""
 
     def get(self) -> Token[GetDataAttr]:
         """Get the XPN Short SCI of the port's RX SC when XPN cipher suite is in use
@@ -1110,7 +1110,7 @@ class P_MACSEC_RXSC_XPN_SSCI:
         """Set the XPN Short SCI of the port's RX SC when XPN cipher suite is in use
 
         :param xpn_ssci: the XPN Short SCI of the port's RX SC when XPN cipher suite is in use
-        :type xpn_ssci: int
+        :type xpn_ssci: Hex. 4 bytes. For example, "01020304".
         """
         return Token(self._connection, build_set_request(self, module=self._module, port=self._port, indices=[self._rxsc_index], xpn_ssci=xpn_ssci))
 
@@ -1132,17 +1132,17 @@ class P_MACSEC_RXSC_XPN_SALT:
 
     class GetDataAttr(ResponseBodyStruct):
         xpn_salt: Hex = field(XmpHex(size=12))
-        """hex 12 bytes, XPN salt of the port's RX SC when XPN cipher suite is in use."""
+        """hex string. 12 bytes, XPN salt of the port's RX SC when XPN cipher suite is in use."""
 
     class SetDataAttr(RequestBodyStruct):
         xpn_salt: Hex = field(XmpHex(size=12))
-        """hex 12 bytes, XPN salt of the port's RX SC when XPN cipher suite is in use."""
+        """hex string. 12 bytes, XPN salt of the port's RX SC when XPN cipher suite is in use."""
 
     def get(self) -> Token[GetDataAttr]:
         """Get XPN salt of the port's RX SC when XPN cipher suite is in use.
 
-        :return: the SCI of the port's RX SC.
-        :rtype: P_MACSEC_TXSC_XPN_SALT.GetDataAttr
+        :return: the XPN salt of the port's RX SC.
+        :rtype: P_MACSEC_RXSC_XPN_SALT.GetDataAttr
         """
         return Token(self._connection, build_get_request(self, module=self._module, port=self._port, indices=[self._rxsc_index]))
 
@@ -1150,7 +1150,7 @@ class P_MACSEC_RXSC_XPN_SALT:
         """Set XPN salt of the port's RX SC when XPN cipher suite is in use.
 
         :param xpn_salt: XPN salt of the port's RX SC when XPN cipher suite is in use.
-        :type xpn_salt: int
+        :type xpn_salt: Hex. 12 bytes. For example, "0102030405060708090a0b0c".
         """
         return Token(self._connection, build_set_request(self, module=self._module, port=self._port, indices=[self._rxsc_index], xpn_salt=xpn_salt))
 
@@ -1485,11 +1485,11 @@ class P_MACSEC_RXSC_NEXT_PN:
 
     class GetDataAttr(ResponseBodyStruct):
         next_pn: Hex = field(XmpHex(size=8))
-        """hex, The next PN number of the port's RX SC expects to receive. Default to 1, maximum 2^64. Allowed to be 0."""
+        """hex string. 8 bytes, The next PN number of the port's RX SC expects to receive. Default to 1, maximum 2^64. Allowed to be 0."""
 
     class SetDataAttr(RequestBodyStruct):
         next_pn: Hex = field(XmpHex(size=8))
-        """hex, The next PN number of the port's RX SC expects to receive. Default to 1, maximum 2^64. Allowed to be 0."""
+        """hex string. 8 bytes, The next PN number of the port's RX SC expects to receive. Default to 1, maximum 2^64. Allowed to be 0."""
 
 
     def get(self) -> Token[GetDataAttr]:
@@ -1500,11 +1500,11 @@ class P_MACSEC_RXSC_NEXT_PN:
         """
         return Token(self._connection, build_get_request(self, module=self._module, port=self._port, indices=[self._rxsc_index]))
 
-    def set(self, next_pn: int) -> Token[None]:
+    def set(self, next_pn: Hex) -> Token[None]:
         """Set the next PN number of the port's RX SC expects to receive
 
         :param next_pn: The next PN number of the port's RX SC expects to receive. Default to 1, maximum 2^64.
-        :type next_pn: int
+        :type next_pn: Hex. 8 bytes. For example, "0102030405060708".
         """
         return Token(self._connection, build_set_request(self, module=self._module, port=self._port, indices=[self._rxsc_index], next_pn=next_pn))
 
@@ -1526,10 +1526,10 @@ class P_MACSEC_TXSC_NEXT_PN:
 
     class GetDataAttr(ResponseBodyStruct):
         next_pn: Hex = field(XmpHex(size=8))
-        """hex, The next PN number of the port's TX SC expects to receive. Default to 1, maximum 2^64. Allowed to be 0."""
+        """hex string. 8 bytes, The next PN number of the port's TX SC expects to receive. Default to 1, maximum 2^64. Allowed to be 0."""
     class SetDataAttr(RequestBodyStruct):
         next_pn: Hex = field(XmpHex(size=8))
-        """hex, The next PN number of the port's TX SC expects to receive. Default to 1, maximum 2^64. Allowed to be 0."""
+        """hex string. 8 bytes, The next PN number of the port's TX SC expects to receive. Default to 1, maximum 2^64. Allowed to be 0."""
 
     def get(self) -> Token[GetDataAttr]:
         """Get the next PN number of the port's TX SC expects to receive
@@ -1541,13 +1541,13 @@ class P_MACSEC_TXSC_NEXT_PN:
         """
         return Token(self._connection, build_get_request(self, module=self._module, port=self._port, indices=[self._txsc_index]))
 
-    def set(self, next_pn: int) -> Token[None]:
+    def set(self, next_pn: Hex) -> Token[None]:
         """Set the next PN number of the port's TX SC expects to receive
 
         NextPN is a monotonically incrementing 32 or 64 bit counter that is never zero.
 
         :param next_pn: The next PN number of the port's TX SC expects to receive. Default to 1, maximum 2^64.
-        :type next_pn: int
+        :type next_pn: Hex. 8 bytes. For example, "0102030405060708".
         """
         return Token(self._connection, build_set_request(self, module=self._module, port=self._port, indices=[self._txsc_index], next_pn=next_pn))
 
@@ -1570,7 +1570,7 @@ class P_MACSEC_RXSC_PN:
 
     class GetDataAttr(ResponseBodyStruct):
         pn: Hex = field(XmpHex(size=8))
-        """hex, 8-byte long, the latest recovered PN for the Rx SC"""
+        """hex string. 8 bytes, the latest recovered PN for the Rx SC"""
 
     def get(self) -> Token[GetDataAttr]:
         """Get RX SC's next PN
