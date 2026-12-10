@@ -12,7 +12,7 @@ from xoa_driver.internals.commands import (
 from .prbs import Prbs
 from .pcs import Thor2PcsLayer
 from .impair import Impair
-from .medium import BasicMedium
+from .medium import Thor2Medium
 from .rs_fault import RsFault
 from .anlt import AnltBasic
 from ..tcvr.transceiver import Transceiver
@@ -32,10 +32,10 @@ class SerDesThor:
         :type: Prbs
         """
 
-        self.medium = BasicMedium(conn, module_id, port_id, serdes_xindex)
-        """Basic medium
+        self.medium = Thor2Medium(conn, module_id, port_id, serdes_xindex)
+        """Thor-2 medium
 
-        :type: BasicMedium
+        :type: Thor2Medium
         """
 
         self.lt_status = PP_LINKTRAINSTATUS(conn, module_id, port_id, serdes_xindex)

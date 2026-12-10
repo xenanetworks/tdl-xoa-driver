@@ -11,7 +11,7 @@ from xoa_driver.internals.commands import (
 from .prbs import Prbs
 from .pcs import Loki2PcsLayer
 from .impair import Impair
-from .medium import BasicMedium
+from .medium import Loki2Medium
 from .eye_diagram import EyeDiagram
 from .rs_fault import RsFault
 from ..tcvr.transceiver import Transceiver
@@ -31,10 +31,10 @@ class SerDesLoki:
         :type: Prbs
         """
 
-        self.medium = BasicMedium(conn, module_id, port_id, serdes_xindex)
-        """Basic medium
+        self.medium = Loki2Medium(conn, module_id, port_id, serdes_xindex)
+        """Loki-2 medium
 
-        :type: BasicMedium
+        :type: Loki2Medium
         """
 
         self.eye_diagram = EyeDiagram(conn, module_id, port_id, serdes_xindex)
