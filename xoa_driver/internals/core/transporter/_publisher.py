@@ -24,7 +24,7 @@ class FuturesMapper(UserDict):
     data: dict[tuple[int, str], asyncio.Future]
 
     def make_future(self, req_id: int, cmd_name: str) -> asyncio.Future:
-        fut = asyncio.Future()
+        fut = asyncio.get_running_loop().create_future()
         self.data[(req_id, cmd_name)] = fut
         return fut
 

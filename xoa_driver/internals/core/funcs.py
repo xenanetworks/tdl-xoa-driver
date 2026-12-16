@@ -20,16 +20,16 @@ async def establish_connection(transporter: "TransportationHandler", host: str, 
     Establish connection to provided host and port and assign ``<TransportationHandler>`` to it.
     """
     assert isinstance(loop, AbstractEventLoop) or loop is None, "<loop> must be an instance of AbstractEventLoop or None"
-    __loop = loop if loop else asyncio.get_event_loop()
+    __loop = loop if loop else asyncio.get_running_loop()
     try:
         await asyncio.wait_for(
             __loop.create_connection(lambda: transporter, host=host, port=port),
             seconds_timeout
         )
+    except (asyncio.TimeoutError, TimeoutError):
+        raise exceptions.XoaConnectionTimeoutError(host, port, seconds_timeout) from None
     except OSError:
         raise exceptions.XoaConnectionError(host, port) from None
-    except asyncio.exceptions.TimeoutError: # type: ignore
-        raise exceptions.XoaConnectionTimeoutError(host, port, seconds_timeout) from None
 
 
 async def apply_iter(*cmd_tokens: Token[Any], return_exceptions: bool = False, token_timeout_sec: float | None = 5.0) -> AsyncGenerator[Any, None]:
