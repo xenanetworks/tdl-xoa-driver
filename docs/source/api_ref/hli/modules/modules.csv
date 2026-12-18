@@ -51,4 +51,7 @@
 "50","Use Solution Track MACSEC","module.solution_track.activate.set()","Activate ST-SEC (for MACsec features)"
 "51","Use No Solution Track","module.solution_track.activate.set()","Activate CORE (Use basic core features without Solution Tracks)"
 "52","Get Supported Configurations (Extended)","module.supported_configs_ext.get()","Get the supported media configurations of the module (Z800 Freya and Z1600 Edun)"
+53,"Get Transceiver Power Consumption","module.tcvr_cage.tcvr_power(cage_xindex=0).get()","Get transceiver power consumption (Only supported by Z1608 Edun)"
+
+
 

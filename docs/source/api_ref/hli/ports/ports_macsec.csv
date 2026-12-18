@@ -35,3 +35,4 @@
 "35","Set","port.macsec.statistics.rx.clear.set()","Clear MACsec port statistics RX"
 "36","Get","txsc_obj.stats.get()","Collect MACsec TXSC statistics for the port"
 "37","Get","rxsc_obj.stats.get()","Collect MACsec RXSC statistics for the port"
+38,"Set","txsc_obj.config.vlan_mode.set()","Tx SC VLAN Mode: Encrypted, VLAN Clear Text one and two tags"

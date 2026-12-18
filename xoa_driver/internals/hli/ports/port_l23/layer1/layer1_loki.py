@@ -10,7 +10,7 @@ from xoa_driver.internals.commands import (
 from .prbs import Prbs
 from .pcs import PcsLayer
 from .impair import Impair
-from .medium import BasicMedium
+from .medium import BaseMedium
 from .eye_diagram import EyeDiagram
 from .rs_fault import RsFault
 from ..tcvr.transceiver import Transceiver
@@ -30,7 +30,7 @@ class SerDesLoki:
         :type: Prbs
         """
 
-        self.medium = BasicMedium(conn, module_id, port_id, serdes_xindex)
+        self.medium = BaseMedium(conn, module_id, port_id, serdes_xindex)
         """Basic medium
 
         :type: BasicMedium
@@ -52,7 +52,7 @@ class SerDesLoki:
 
 class Layer1:
     def __init__(self, conn: "itf.IConnection", port: "FamilyLoki") -> None:
-        module_id, port_id = port.kind
+        module_id, port_id = port.identity
         self.serdes: Tuple[SerDesLoki, ...] = tuple(
                 SerDesLoki(conn, module_id, port_id, serdes_xindex=idx)
                 for idx in range(port.info.capabilities.serdes_count)

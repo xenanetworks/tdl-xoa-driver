@@ -86,7 +86,7 @@ class XmpHex(XmpType[Hex]):
 
     def __init__(self, *, size: int | None = None) -> None:
         """
-        if size is None means Hex string are not having a limit
+        if size (number of bytes) is None means Hex string are not having a limit
         otherwise will use fixed size
         """
         self.data_format = FMT_BYTES_STRING
@@ -99,7 +99,7 @@ class XmpHex(XmpType[Hex]):
         if self.repetitions is not None:
             size_ = self.repetitions * 2
             if len(val) > size_:
-                raise ValueError(f"Expected Hex of size not bigger then {self.repetitions} bytes")
+                raise ValueError(f"Expected Hex of size not larger than {self.repetitions} bytes")
             val = Hex(cast(str, val).zfill(size_))
         return bytes.fromhex(val)
 

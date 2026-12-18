@@ -48,6 +48,8 @@ from .enums import (
     UecCbfcInjectErrPattern,
     UecCbfcClearDirection,
     UecCbfcMode,
+    UecCbfcLinkNegStatus,
+    UecCbfcLinkNegError,
 )
 
 
@@ -213,7 +215,7 @@ class P_UE_CTLOS_TX_STATS:
 @dataclass
 class P_UE_LINKNEG_OPTIONS:
     """
-    This command selects which LLDP agent to use for UE Link Negotiation Options, and configures the desired LLR-W (local) setting. After the set operation, the UE Link Negotiation Options TLV will be added to the LLDPDU (if it is not already present in the LLDPDU) or replace the existing one (if Options TLV was previously added in LLDP configurataion).
+    This command selects which LLDP agent to use for UE Link Negotiation Options, and configures the desired LLR-W (local) setting. After the set operation, the UE Link Negotiation Options TLV will be added to the LLDPDU (if it is not already present in the LLDPDU) or replace the existing one (if Options TLV was previously added in LLDP configuration).
 
     The UE Link Negotiation Options TLV is used to discover and configure advanced UE link capabilities. Currently, the Options TLV is used to advertise the following UEC Link features:
 
@@ -590,6 +592,52 @@ class P_UE_CTLOS_SPACING:
         """
 
         return Token(self._connection, build_set_request(self, module=self._module, port=self._port, target_spacing=target_spacing, min_spacing=min_spacing, min_sop_spacing=min_sop_spacing, min_inframe_spacing=min_inframe_spacing))
+
+
+@register_command
+@dataclass
+class P_UE_CTLOS_OCODE:
+    """
+    Configures the O-code of the UEC CtlOS (Control Ordered Set) of the port.
+
+    As defined in UEC 1.0 Section 6.2, the UE Control Ordered Set uses a value of 0x6 on D4[3:0] at the
+    MII interface. During 64B/66B PCS encoding, this value is mapped to the O-code value 0x6, which is
+    the default. The O-code is user-configurable, but 0x0 is rejected: it is the O-code of the IEEE
+    Sequence Ordered Set, which the hardware cannot tell from a CtlOS.
+    """
+
+    code: typing.ClassVar[int] = 1052
+    pushed: typing.ClassVar[bool] = False
+
+    _connection: 'interfaces.IConnection'
+    _module: int
+    _port: int
+
+    class GetDataAttr(ResponseBodyStruct):
+        o_code: Hex = field(XmpHex(size=1))
+        """one hex byte, the O-code of the UEC CtlOS."""
+
+    class SetDataAttr(RequestBodyStruct):
+        o_code: Hex = field(XmpHex(size=1))
+        """one hex byte, the O-code of the UEC CtlOS. Range 0x01 to 0x0F, default 0x06."""
+
+    def get(self) -> Token[GetDataAttr]:
+        """Get the O-code of the UEC CtlOS of the port.
+
+        :return: the O-code of the UEC CtlOS of the port
+        :rtype: P_UE_CTLOS_OCODE.GetDataAttr
+        """
+
+        return Token(self._connection, build_get_request(self, module=self._module, port=self._port))
+
+    def set(self, o_code: Hex) -> Token[None]:
+        """Set the O-code of the UEC CtlOS of the port.
+
+        :param o_code: the O-code of the UEC CtlOS, 0x01 to 0x0F, default 0x06
+        :type o_code: Hex
+        """
+
+        return Token(self._connection, build_set_request(self, module=self._module, port=self._port, o_code=o_code))
 
 
 @register_command
@@ -2231,12 +2279,154 @@ class P_UE_CBFC_VC_RX_STATS:
         return Token(self._connection, build_get_request(self, module=self._module, port=self._port, indices=[self._vc_xindex]))
 
 
+@register_command
+@dataclass
+class P_UE_LINKNEG_CBFC:
+    """
+    Use UE Link Negotiation for CBFC lossless VC initialization, addition, and removal by assigning
+    an LLDP agent for Link Negotiation CBFC.
+
+    * The UE Link Negotiation CBFC TLV will be added to the LLDPDU (if it is not present) or replace
+      the existing one (if CBFC TLV was previously added in LLDP configuration).
+    * The LLDP agent will use the CBFC local receiver configuration for Link Negotiation.
+    * The LLDP agent will update the CBFC local sender configuration according to the Link Negotiation.
+
+    To disable Link Negotiation for UE CBFC, send the command without an LLDP agent index
+    (``set_disable``). This will:
+
+    * Immediately cause the LLDP agent to remove the UE Link Negotiation CBFC TLV from the LLDPDU,
+      terminating the Link Negotiation process for CBFC regardless of its current state.
+    * Make no changes to the Local Active configuration for CBFC.
+
+    With Link Negotiation disabled, the CBFC configuration parameters have to be configured manually
+    for both the sender and the receiver, and the two ends have to have the same settings.
+    """
+
+    code: typing.ClassVar[int] = 1057
+    pushed: typing.ClassVar[bool] = False
+
+    _connection: 'interfaces.IConnection'
+    _module: int
+    _port: int
+
+    class GetDataAttr(ResponseBodyStruct):
+        lldp_agent_index: typing.List[int] = field(XmpSequence(types_chunk=[XmpByte()]))
+        """list of bytes, the LLDP agent index used for advertising the UE link credit-based flow control.
+        Empty if Link Negotiation for UE CBFC is disabled.
+        """
+
+    class SetDataAttr(RequestBodyStruct):
+        lldp_agent_index: typing.List[int] = field(XmpSequence(types_chunk=[XmpByte()]))
+        """list of bytes, the LLDP agent index to use for advertising the UE link credit-based flow control.
+        Empty to disable Link Negotiation for UE CBFC.
+        """
+
+    def get(self) -> Token[GetDataAttr]:
+        """Get the LLDP agent used for Link Negotiation CBFC.
+
+        :return: the LLDP agent index, empty if Link Negotiation for UE CBFC is disabled
+        :rtype: P_UE_LINKNEG_CBFC.GetDataAttr
+        """
+
+        return Token(self._connection, build_get_request(self, module=self._module, port=self._port))
+
+    def set(self, lldp_agent_index: int) -> Token[None]:
+        """Enable Link Negotiation for UE CBFC on an LLDP agent.
+
+        :param lldp_agent_index: the LLDP agent index to use for advertising the UE link credit-based flow control.
+            An LLDP agent must be created and configured separately using the LLDP commands before it can be used with this command.
+        :type lldp_agent_index: int
+        """
+
+        return Token(self._connection, build_set_request(self, module=self._module, port=self._port, lldp_agent_index=[lldp_agent_index]))
+
+    def set_disable(self) -> Token[None]:
+        """Disable Link Negotiation for UE CBFC. The Local Active configuration for CBFC is left unchanged.
+        """
+
+        return Token(self._connection, build_set_request(self, module=self._module, port=self._port, lldp_agent_index=[]))
+
+
+@register_command
+@dataclass
+class P_UE_LINKNEG_CBFC_STATUS:
+    """
+    Return the current status of the Link Negotiation process for CBFC. This command is only
+    applicable when Link Negotiation is enabled.
+
+    Each status is a bitmask (``UecCbfcLinkNegStatus``):
+
+    * Bit 0: Link Negotiation result. 0 failed, 1 success.
+    * Bit 1: Link Negotiation operation status. 0 in progress, 1 completed.
+    * Bit 2: Link Negotiation enabled. 0 disabled, 1 enabled.
+
+    ``0b0xx`` disabled, ``0b10x`` enabled and in progress, ``0b110`` completed but failed
+    (``P_UE_LINKNEG_CBFC_ERROR`` gives the reason), ``0b111`` completed successfully.
+    """
+
+    code: typing.ClassVar[int] = 1058
+    pushed: typing.ClassVar[bool] = False
+
+    _connection: 'interfaces.IConnection'
+    _module: int
+    _port: int
+
+    class GetDataAttr(ResponseBodyStruct):
+        local_rx_status: UecCbfcLinkNegStatus = field(XmpByte())
+        """coded byte, the current status of the Link Negotiation process for CBFC on the local receiver."""
+
+        local_tx_status: UecCbfcLinkNegStatus = field(XmpByte())
+        """coded byte, the current status of the Link Negotiation process for CBFC on the local sender."""
+
+    def get(self) -> Token[GetDataAttr]:
+        """Get the status of the Link Negotiation process for CBFC.
+
+        :return: the Link Negotiation status of the local receiver and the local sender
+        :rtype: P_UE_LINKNEG_CBFC_STATUS.GetDataAttr
+        """
+
+        return Token(self._connection, build_get_request(self, module=self._module, port=self._port))
+
+
+@register_command
+@dataclass
+class P_UE_LINKNEG_CBFC_ERROR:
+    """
+    Return the error code of the Link Negotiation process for CBFC, both transmitted and received.
+    This command is only applicable when Link Negotiation is enabled.
+    """
+
+    code: typing.ClassVar[int] = 1059
+    pushed: typing.ClassVar[bool] = False
+
+    _connection: 'interfaces.IConnection'
+    _module: int
+    _port: int
+
+    class GetDataAttr(ResponseBodyStruct):
+        remote_tx_error_code: UecCbfcLinkNegError = field(XmpByte())
+        """coded byte, remote CBFC sender error code. This is the error code received by the port."""
+
+        local_tx_error_code: UecCbfcLinkNegError = field(XmpByte())
+        """coded byte, local CBFC sender error code. This is the error code transmitted by the port."""
+
+    def get(self) -> Token[GetDataAttr]:
+        """Get the error codes of the Link Negotiation process for CBFC.
+
+        :return: the error code received from the remote CBFC sender and the one transmitted by the local CBFC sender
+        :rtype: P_UE_LINKNEG_CBFC_ERROR.GetDataAttr
+        """
+
+        return Token(self._connection, build_get_request(self, module=self._module, port=self._port))
+
+
 
 __all__ = [
     "P_UE_CTLOS_CLEAR",
     "P_UE_CTLOS_RX_STATS",
     "P_UE_CTLOS_TX_STATS",
     "P_UE_CTLOS_SPACING",
+    "P_UE_CTLOS_OCODE",
     "P_UE_CTLOS_RX_ERRORS",
     "P_UE_LINKNEG_OPTIONS",
     "P_UE_LINKNEG_OPTIONS_STATUS",
@@ -2272,4 +2462,7 @@ __all__ = [
     "P_UE_CBFC_RX_ERRORS",
     "P_UE_CBFC_VC_TX_STATS",
     "P_UE_CBFC_VC_RX_STATS",
+    "P_UE_LINKNEG_CBFC",
+    "P_UE_LINKNEG_CBFC_STATUS",
+    "P_UE_LINKNEG_CBFC_ERROR",
 ]

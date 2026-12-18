@@ -33,17 +33,24 @@ def check_erased_byte(data_block: str, erased_byte: str) -> bool:
     :return: True if data block matches erased byte pattern, False otherwise
     :rtype: bool
     """
-    data_block = data_block.lower().lstrip("0x")
-    erased_byte = erased_byte.lower().lstrip("0x")
+    data_block = data_block.lower()
+    erased_byte = erased_byte.lower()
+    if data_block.startswith("0x"):
+        data_block = data_block[2:]
+    if erased_byte.startswith("0x"):
+        erased_byte = erased_byte[2:]
 
-    # Edge case: erased byte must be non-zero
-    if not erased_byte:
+    if len(erased_byte) != 2 or not data_block or len(data_block) % 2 != 0:
         return False
-    
-    # Length of data block must be a multiple of length of erased byte
-    if len(data_block) % len(erased_byte) != 0:
+
+    try:
+        data = bytes.fromhex(data_block)
+        erased = bytes.fromhex(erased_byte)
+    except ValueError:
         return False
-    
-    # Repeat erased byte to match length of data block and compare
-    multiplier = len(data_block) // len(erased_byte)
-    return data_block == erased_byte * multiplier
+
+    return (
+        len(erased) == 1
+        and len(data) * 2 == len(data_block)
+        and all(byte == erased[0] for byte in data)
+    )

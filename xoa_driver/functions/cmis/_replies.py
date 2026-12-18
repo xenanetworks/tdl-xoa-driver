@@ -7,9 +7,10 @@ class CMDBaseReply:
         """integer, indicates the CDB IO status.
 
         * 0: Idle, transceiver is not processing a CDB command.
-        * 1: Finished, transceiver has finished processing a CDB command. It is ready to accept a new CDB command.
+        * 1: Finished, transceiver has finished processing a CDB command. It is ready to accept a new CDB command. Check ``cdb_status``: ``0x01`` success, ``0x4x`` the transceiver rejected the command (do not resend).
         * 2: Timeout, transceiver has timed out while processing a CDB command. It is ready to accept a new CDB command.
         * 3: In progress: transceiver is currently processing a CDB command. It is not ready to accept a new CDB command.
+        * 4: Failed, the tester could not access the transceiver (I2C read/write failure or I2C lock not available). The command can be sent again.
         """
         self.cdb_status: int = reply['cdb_status']
         """
@@ -50,7 +51,7 @@ class CMD0000hQueryStatusReply(CMDBaseReply):
             * ``0000 0000b``: Module Boot Up.
             * ``0000 0001b``: Host Password Accepted.
             * ``1xxx xxxxb``: Module Password accepted.
-            * Bits ‘x’ may contain custom information.
+            * Bits 'x' may contain custom information.
         """
 
 class CMD0001hEnterPasswordReply(CMDBaseReply):
@@ -152,6 +153,7 @@ class CMD0041hFirmwareManagementFeaturesReply(CMDBaseReply):
         * i:     8 x 16 = 128 bytes (16 <= i <= 256)
 
         """
+                
         self.write_mechanism: int = reply['write_mechanism']
         """integer, Firmware update supported mechanism
 
@@ -177,19 +179,19 @@ class CMD0041hFirmwareManagementFeaturesReply(CMDBaseReply):
         * 1: CMD Run Image may reset but module will do its best to maintain traffic and management states. Data path functions are not reset.
 
         """
-        self.max_duration_start: int = reply["max_duration_start"]
+        self.max_duration_start: int = reply["max_duration_start"] * self.max_duration_coding
         """integer, U16 Maximum time in M ms for a CDB Start command to complete execution
         """
-        self.max_duration_abort: int = reply["max_duration_abort"]
+        self.max_duration_abort: int = reply["max_duration_abort"] * self.max_duration_coding
         """integer, U16 Maximum time in M ms for a CDB Abort command to complete execution
         """
-        self.max_duration_write: int = reply["max_duration_write"]
+        self.max_duration_write: int = reply["max_duration_write"] * self.max_duration_coding
         """integer, U16 Maximum time in M ms for a CDB Write command to complete execution
         """
-        self.max_duration_complete: int = reply["max_duration_complete"]
+        self.max_duration_complete: int = reply["max_duration_complete"] * self.max_duration_coding
         """integer, U16 Maximum time in M ms for a CDB Complete command to complete execution
         """
-        self.max_duration_copy: int = reply["max_duration_copy"]
+        self.max_duration_copy: int = reply["max_duration_copy"] * self.max_duration_coding
         """integer, U16 Maximum time in M ms for a CDB Copy command to complete execution
         """
 
@@ -558,9 +560,10 @@ class CustomCMDReply():
         """integer, indicates the CDB IO status.
 
         * 0: Idle, transceiver is not processing a CDB command.
-        * 1: Finished, transceiver has finished processing a CDB command. It is ready to accept a new CDB command.
+        * 1: Finished, transceiver has finished processing a CDB command. It is ready to accept a new CDB command. Check ``cdb_status``: ``0x01`` success, ``0x4x`` the transceiver rejected the command (do not resend).
         * 2: Timeout, transceiver has timed out while processing a CDB command. It is ready to accept a new CDB command.
         * 3: In progress: transceiver is currently processing a CDB command. It is not ready to accept a new CDB command.
+        * 4: Failed, the tester could not access the transceiver (I2C read/write failure or I2C lock not available). The command can be sent again.
 
         """
 

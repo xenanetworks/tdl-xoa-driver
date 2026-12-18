@@ -329,7 +329,7 @@ class PX_CDB_SUPPORT:
               "cdb_instances_supported": 2
             }
         
-       * ``cdb_instances_supported``: CDP instnaces supported
+       * ``cdb_instances_supported``: CDB instances supported
             
             * 0 = CDB functionality not supported
             * 1 = One CDB instance supported

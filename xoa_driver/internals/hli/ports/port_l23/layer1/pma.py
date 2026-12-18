@@ -14,7 +14,7 @@ from xoa_driver.internals.commands import (
 from xoa_driver import enums
 
 
-class FreyaPMA:
+class FreyaPmaLayer:
     """Freya PMA"""
 
     def __init__(self, conn: "itf.IConnection", module_id: int, port_id: int, serdes_xindex: int) -> None:
@@ -40,4 +40,13 @@ class FreyaPMA:
         """GET/SET PN-Swap TX Configurations. (only for Freya)
         
         :type: PL1_PNSWAP_TX
+        """
+        
+class EdunPmaLayer(FreyaPmaLayer):
+    """Edun PMA layer"""
+    def __init__(self, conn: "itf.IConnection", module_id: int, port_id: int, serdes_xindex: int) -> None:
+        FreyaPmaLayer.__init__(self, conn, module_id, port_id, serdes_xindex)
+        """Edun PMA layer
+
+        :type: EdunPmaLayer
         """

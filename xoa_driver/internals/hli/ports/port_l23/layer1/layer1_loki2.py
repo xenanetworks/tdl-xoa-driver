@@ -9,9 +9,9 @@ from xoa_driver.internals.commands import (
     PL1_PCS_VARIANT,
 )
 from .prbs import Prbs
-from .pcs import PcsLayer, FecCodewordErrorInject
+from .pcs import Loki2PcsLayer
 from .impair import Impair
-from .medium import BasicMedium
+from .medium import Loki2Medium
 from .eye_diagram import EyeDiagram
 from .rs_fault import RsFault
 from ..tcvr.transceiver import Transceiver
@@ -31,10 +31,10 @@ class SerDesLoki:
         :type: Prbs
         """
 
-        self.medium = BasicMedium(conn, module_id, port_id, serdes_xindex)
-        """Basic medium
+        self.medium = Loki2Medium(conn, module_id, port_id, serdes_xindex)
+        """Loki-2 medium
 
-        :type: BasicMedium
+        :type: Loki2Medium
         """
 
         self.eye_diagram = EyeDiagram(conn, module_id, port_id, serdes_xindex)
@@ -50,26 +50,12 @@ class SerDesLoki:
         await self.eye_diagram
         return self
 
-class Loki2PcsLayer(PcsLayer):
-    """Loki2 PCS and FEC configuration and status
-    """
 
-    def __init__(self, conn: "itf.IConnection", port: "FamilyLoki2") -> None:
-        module_id, port_id = port.kind
-        PcsLayer.__init__(self, conn, port)
-    
-        self.variant = PL1_PCS_VARIANT(conn, module_id, port_id)
-        """PCS variant configuration
-        """
-
-        self.fec_error_inject = FecCodewordErrorInject(conn, module_id, port_id)
-        """FEC codeword error injection
-        """
 
 
 class Layer1:
     def __init__(self, conn: "itf.IConnection", port: "FamilyLoki2") -> None:
-        module_id, port_id = port.kind
+        module_id, port_id = port.identity
         self.serdes: Tuple[SerDesLoki, ...] = tuple(
                 SerDesLoki(conn, module_id, port_id, serdes_xindex=idx)
                 for idx in range(port.info.capabilities.serdes_count)

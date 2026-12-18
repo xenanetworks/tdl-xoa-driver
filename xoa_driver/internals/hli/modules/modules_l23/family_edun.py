@@ -1,4 +1,6 @@
 import typing
+import functools
+from xoa_driver.internals.utils import attributes as utils  
 from xoa_driver import ports
 from xoa_driver.internals.hli import revisions
 from xoa_driver.internals.utils.managers import ports_manager as pm
@@ -6,6 +8,7 @@ from xoa_driver.internals.utils.managers import ports_manager as pm
 from .bases.module_l23 import ModuleL23
 from xoa_driver.internals.commands import (
     M_MEDIASUPPORTEXT,
+    M_SOLUTION_TRACK_ACTIVATE,
 )
 from .solution_track.solution_track import MSolutionTrack
 from .health.health import MHealth
@@ -21,6 +24,7 @@ __all__ = (
     "MEdun1600G4S1POSFP_c",
     "MEdun1600G4S1POSFP_RHS_a",
     "MEdun1600G4S1POSFP_RHS_c",
+    "MEdun800G3S1PUAL_c",
 )
 
 #region - Module Family Edun
@@ -35,11 +39,16 @@ class ModuleFamilyEdun(ModuleL23):
         self.health = MHealth(conn, self.module_id)
         """Module health information"""
 
-        self.solution_track = MSolutionTrack(conn, self.module_id)
+        self.solution_track = MSolutionTrack(conn, self)
         """Module solution track control"""
         
         self.supported_configs_ext = M_MEDIASUPPORTEXT(conn, self.module_id)
         """Supported media configurations (extended)"""
+        
+    on_solution_track_activation = functools.partialmethod(utils.on_event, M_SOLUTION_TRACK_ACTIVATE)
+    """
+    Register a callback to the event that the module's currently activated Solution Track changes.
+    """
 
 #endregion
 
@@ -136,5 +145,27 @@ class MEdun1600G4S1POSFP_RHS_c(ModuleFamilyEdun):
             ports_count=self.ports_count
         )
         """Port Index Manager of Edun-1600G-4S-1P-OSFP-RHS[c]"""
+
+#endregion
+
+
+#region - Edun-800G-3S-1P-UAL
+@typing.final
+@revisions.register_valkyrie_module(rev="Edun-800G-3S-1P-UAL[c]")
+class MEdun800G3S1PUAL_c(ModuleFamilyEdun):
+    """Test module Edun-800G-3S-1P-UAL[c]
+
+    UALink module on Edun-1600G-4S-1P-OSFP[c] hardware.
+    Supports transceiver cage form factor OSFP (OSFP-IHS).
+    """
+    def __init__(self, conn: "itf.IConnection", init_data: "m_itf.ModuleInitData") -> None:
+        super().__init__(conn, init_data)
+        self.ports: pm.PortsManager[ports.PEdun800G3S1PUAL_c] = pm.PortsManager(
+            conn=conn,
+            ports_type=ports.PEdun800G3S1PUAL_c,
+            module_id=self.module_id,
+            ports_count=self.ports_count
+        )
+        """Port Index Manager of Edun-800G-3S-1P-UAL[c]"""
 
 #endregion

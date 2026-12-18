@@ -11,7 +11,7 @@ from xoa_driver.internals.commands import (
 from .prbs import Prbs
 from .pcs import PcsLayer
 from .impair import Impair
-from .medium import BasicMedium
+from .medium import BaseMedium
 from .rs_fault import RsFault
 from .anlt import AnltBasic
 from ..tcvr.transceiver import Transceiver
@@ -31,10 +31,10 @@ class SerDesThor:
         :type: Prbs
         """
 
-        self.medium = BasicMedium(conn, module_id, port_id, serdes_xindex)
+        self.medium = BaseMedium(conn, module_id, port_id, serdes_xindex)
         """Basic medium
 
-        :type: BasicMedium
+        :type: BaseMedium
         """
 
         self.lt_status = PP_LINKTRAINSTATUS(conn, module_id, port_id, serdes_xindex)
@@ -45,7 +45,7 @@ class SerDesThor:
 
 class Layer1:
     def __init__(self, conn: "itf.IConnection", port: "FamilyThor") -> None:
-        module_id, port_id = port.kind
+        module_id, port_id = port.identity
         self.serdes: Tuple[SerDesThor, ...] = tuple(
                 SerDesThor(conn, module_id, port_id, serdes_xindex=idx)
                 for idx in range(port.info.capabilities.serdes_count)

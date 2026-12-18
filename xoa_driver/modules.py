@@ -72,8 +72,8 @@ Z400ThorModule = Union[
 
 #region - Z400 Thor II Module Type
 Z400ThorModuleNG = Union[
-    MThor400G7S2P_a_g2,
-    MThor400G7S2P_c_g2,
+    MThor400G7S2P_a,
+    MThor400G7S2P_c,
 ]
 
 #endregion
@@ -144,6 +144,7 @@ Z1600EdunModule = Union[
     MEdun1600G4S1POSFP_RHS_a,
     MEdun1600G4S1POSFP_c,
     MEdun1600G4S1POSFP_RHS_c,
+    MEdun800G3S1PUAL_c,
 ]
 #endregion
 
@@ -206,8 +207,8 @@ GenericL23Module = Union[
     MThor400G7S1P_c,
     MThor400G7S1P_d,
     #MThor400G7S2P_a,
-    MThor400G7S2P_a_g2,
-    MThor400G7S2P_c_g2,
+    MThor400G7S2P_a,
+    MThor400G7S2P_c,
     
     MFreya800G1S1P_a,
     MFreya800G1S1P_b,
@@ -270,6 +271,7 @@ GenericL23Module = Union[
     MEdun1600G4S1POSFP_RHS_a,
     MEdun1600G4S1POSFP_c,
     MEdun1600G4S1POSFP_RHS_c,
+    MEdun800G3S1PUAL_c,
 ]
 #endregion
 
@@ -337,8 +339,8 @@ __all__ = (
     "MThor400G7S1P_d",
 
     "Z400ThorModuleNG",
-    "MThor400G7S2P_a_g2",
-    "MThor400G7S2P_c_g2",
+    "MThor400G7S2P_a",
+    "MThor400G7S2P_c",
     
     "Z800FreyaModule",
     "MFreya800G1S1P_a",
@@ -402,6 +404,7 @@ __all__ = (
     "MEdun1600G4S1POSFP_RHS_a",
     "MEdun1600G4S1POSFP_c",
     "MEdun1600G4S1POSFP_RHS_c",
+    "MEdun800G3S1PUAL_c",
 
     "E100ChimeraModule",
     "MChi100G5S2P",
