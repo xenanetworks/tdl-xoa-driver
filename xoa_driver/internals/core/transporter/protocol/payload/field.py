@@ -7,6 +7,7 @@ from ipaddress import (
 )
 import struct
 from typing import (
+    Annotated,
     Any,
     Callable,
     List,
@@ -14,6 +15,7 @@ from typing import (
     Type,
     cast,
     get_args,
+    get_origin,
 )
 from dataclasses import (
     is_dataclass,
@@ -278,10 +280,14 @@ class SequenceSpec(FieldSpecs):
         return struct.calcsize(format_) * (self.xmp_type.length or 1)
 
     def get_context_formatter(self, client_type: Type[Any], is_response: bool) -> Callable[[Any], List[Tuple[Any, ...]]]:
+        while get_origin(client_type) is Annotated:
+            client_type = get_args(client_type)[0]
         try:
             client_type = get_args(client_type)[0]
         except IndexError as e:
             raise e
+        while get_origin(client_type) is Annotated:
+            client_type = get_args(client_type)[0]
         if is_response:
             return _prepare_client_chunks(
                 client_type=client_type,
