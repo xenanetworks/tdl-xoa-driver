@@ -7,6 +7,7 @@ from xoa_driver.internals.commands import (
     PL1_PCS_VARIANT,
     PP_PRBSTYPE,
     PP_LINKTRAINSTATUS,
+    PL1_PMA_MUX,
 )
 from .prbs import Prbs
 from .impair import Impair
@@ -134,6 +135,12 @@ class Layer1:
         """Advanced ANLT. For per-serdes configuration and status, use serdes[x].
 
         :type: AnltAdvanced
+        """
+        
+        self.pma_mux = PL1_PMA_MUX(conn, module_id, port_id)
+        """PMA Mux configurations.
+
+        :type: PL1_PMA_MUX
         """
 
         
