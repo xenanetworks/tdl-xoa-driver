@@ -7,6 +7,7 @@ from xoa_driver.internals.commands import (
     PP_PRBSTYPE,
     PP_LINKTRAINSTATUS,
     PL1_PCS_VARIANT,
+    PL1_PMA_MUX,
 )
 from .prbs import Prbs
 from .pcs import Thor2PcsLayer
@@ -96,4 +97,10 @@ class Layer1:
         """Basic ANLT. For per-serdes configuration and status, use serdes[x].
 
         :type: AnltBasic
+        """
+        
+        self.pma_mux = PL1_PMA_MUX(conn, module_id, port_id)
+        """PMA Mux configurations.
+
+        :type: PL1_PMA_MUX
         """

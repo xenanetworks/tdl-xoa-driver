@@ -4066,5 +4066,15 @@ class PhyReachMode(IntEnum):
 
     FORCE_NR = 3
     """Force Near range"""
+    
+    
+class PmaMuxMode(IntEnum):
+    """PMA multiplexing mode"""
+
+    BIT = 1
+    """bit mode."""
+
+    SYMBOL = 2
+    """symbol mode."""
 
 #endregion
