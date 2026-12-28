@@ -58,6 +58,7 @@ from .enums import (
     ClearStatsDirection,
     PcsLaneErrorInjectionType,
     PhyReachMode,
+    PmaMuxMode,
 )
 
 
@@ -2835,6 +2836,44 @@ class PL1_PHY_REACH:
     """Force Normal Reach (NR)."""
 
 
+@register_command
+@dataclass
+class PL1_PMA_MUX:
+    """
+    PMA bit/symbol multiplexing
+    """
+
+    code: typing.ClassVar[int] = 449
+    pushed: typing.ClassVar[bool] = False
+
+    _connection: 'interfaces.IConnection'
+    _module: int
+    _port: int
+
+    class GetDataAttr(ResponseBodyStruct):
+        mode: PmaMuxMode = field(XmpByte())
+
+    class SetDataAttr(RequestBodyStruct):
+        mode: PmaMuxMode = field(XmpByte())
+
+    def get(self) -> Token[GetDataAttr]:
+        """Get the PMA bit/symbol multiplexing mode.
+
+        :return: PMA bit/symbol multiplexing mode
+        :rtype: PL1_PMA_MUX.GetDataAttr
+        """
+
+        return Token(self._connection, build_get_request(self, module=self._module, port=self._port))
+
+    def set(self, mode: PmaMuxMode) -> Token[None]:
+        """Set the PMA bit/symbol multiplexing mode.
+
+        :param mode: PMA bit/symbol multiplexing mode.
+        :type mode: PmaMuxMode
+        """
+
+        return Token(self._connection, build_set_request(self, module=self._module, port=self._port, mode=mode))
+
 __all__ = [
     "PL1_ANLT",
     "PL1_AUTONEGINFO",
@@ -2891,4 +2930,5 @@ __all__ = [
     "PL1_PCSL_INJECT_ERR",
     "PL1_PCSL_INJECT_ERR_CNT",
     "PL1_PHY_REACH",
+    "PL1_PMA_MUX",
 ]

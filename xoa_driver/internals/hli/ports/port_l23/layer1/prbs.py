@@ -9,7 +9,6 @@ from xoa_driver.internals.commands import (
     PP_RXPRBSSTATUS,
     PP_PRBSTYPE,
 )
-from xoa_driver import enums
 
 class PrbsConfig:
     """L23 high-speed port PRBS configuration."""

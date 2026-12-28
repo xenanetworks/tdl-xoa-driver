@@ -8,8 +8,6 @@ from xoa_driver.internals.commands import (
     PL1_PHY_REACH
 )
 
-from xoa_driver import enums
-
 
 class EdunPmdLayer:
     """Edun PMD layer"""

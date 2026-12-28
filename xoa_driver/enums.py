@@ -236,6 +236,7 @@ from .internals.commands.enums import (
     VlanType,
     WhoClose,
     YesNo,
+    PmaMuxMode,
 )
 
 __all__ = (
@@ -472,4 +473,5 @@ __all__ = (
     "VlanType",
     "WhoClose",
     "YesNo",
+    "PmaMuxMode",
 )

@@ -11,33 +11,30 @@ from xoa_driver.internals.commands import (
     PL1_PNSWAP_TX,
 )
 
-from xoa_driver import enums
-
-
 class FreyaPmaLayer:
     """Freya PMA"""
 
     def __init__(self, conn: "itf.IConnection", module_id: int, port_id: int, serdes_xindex: int) -> None:
         self.precoding = PP_PRECODING(conn, module_id, port_id, serdes_xindex)
-        """GET/SET Pre-Coding Configurations. (only for Freya)
+        """Precoding configurations.
 
         :type: PP_PRECODING
         """
 
         self.graycoding = PP_GRAYCODING(conn, module_id, port_id, serdes_xindex)
-        """GET/SET Gray-Coding Configurations. (only for Freya)
+        """Gray-Coding configurations. 
 
         :type: PP_GRAYCODING
         """
 
         self.pn_swap_rx = PL1_PNSWAP_RX(conn, module_id, port_id, serdes_xindex)
-        """GET/SET PN-Swap RX Configurations. (only for Freya)
+        """PN-Swap RX configurations. 
 
         :type: PL1_PNSWAP_RX
         """
 
         self.pn_swap_tx = PL1_PNSWAP_TX(conn, module_id, port_id, serdes_xindex)
-        """GET/SET PN-Swap TX Configurations. (only for Freya)
+        """PN-Swap TX configurations. 
         
         :type: PL1_PNSWAP_TX
         """
